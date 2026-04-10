@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallu — Professional Slackers</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+:root {
+  --sky-pale:   #F4F8FB;
+  --sky-light:  #DCE7EE;
+  --sky-mid:    #99BBD0;
+  --sky:        #5092BC;
+  --sky-deep:   #255C80;
+  --navy:       #122638;
+  --white:      #FFFFFF;
+  --off-white:  #FAFCFD;
+  --cream:      #FDFDFD;
+  --text:       #1E293B;
+  --text-soft:  #475569;
+  --text-xs:    #8496A8;
+  --stripe-col: rgba(80, 146, 188, 0.06);
+}
+
+/* 문단/단어 깔끔하게 떨어지도록 설정 */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; word-break: keep-all; overflow-wrap: break-word; }
+html { scroll-behavior:smooth; }
+body { 
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; 
+  background: var(--white); 
+  color: var(--text); 
+  overflow-x: hidden; 
+  line-height: 1.6;
+}
+
+/* ================= 온보딩 비밀번호 화면 ================= */
+#login-overlay {
+  position: fixed; inset: 0; z-index: 99999; background: var(--navy);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; color: white; transition: opacity 0.4s;
+}
+.login-box { text-align: center; background: rgba(255,255,255,0.05); padding: 56px 48px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(8px); }
+.login-box h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; letter-spacing: 0.05em; }
+.login-box p { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 32px; letter-spacing: 0.05em; }
+.login-box input { width: 100%; max-width: 200px; padding: 14px; text-align: center; font-size: 20px; font-weight: 800; letter-spacing: 0.2em; border-radius: 6px; border: none; outline: none; margin-bottom: 16px; }
+.login-box button { width: 100%; max-width: 200px; padding: 14px; background: var(--sky-deep); color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+.login-box button:hover { background: var(--sky); }
+
+/* 탭 뷰 처리 */
+.page-view { display: none; animation: fadeIn 0.4s ease-out forwards; }
+.page-view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* SIDE LABEL */
+.side-label { position:fixed; right:0; top:0; bottom:0; width:32px; background:var(--navy); display:flex; align-items:center; justify-content:center; z-index:200; }
+.side-label span { writing-mode:vertical-rl; font-size:10px; font-weight:500; letter-spacing:0.25em; text-transform:uppercase; color:rgba(255,255,255,0.6); }
+
+/* ================= NAV (모바일 대응) ================= */
+nav {
+  position:fixed; top:0; left:0; right:32px; z-index:100;
+  background:rgba(255,255,255,0.95); backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(0,0,0,0.06);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 48px; height:60px;
+}
+.nav-logo { font-size:22px; font-weight:800; color:var(--navy); letter-spacing:0.02em; text-decoration:none; cursor:pointer; z-index: 101; }
+
+.mobile-menu-btn { display: none; font-size: 24px; background: none; border: none; color: var(--navy); cursor: pointer; z-index: 101; }
+.nav-menu-wrapper { display: flex; flex-grow: 1; justify-content: space-between; margin-left: 32px; }
+.nav-links { display:flex; gap:8px; align-items: center; }
+.nav-links > a, .nav-item-dropdown > a {
+  text-decoration:none; font-size:13px; font-weight:500; letter-spacing:0.02em; color:var(--text-soft);
+  padding:0 16px; height:60px; display:flex; align-items:center; border-bottom:2px solid transparent; transition:all 0.2s; white-space:nowrap; cursor:pointer;
+}
+.nav-links a:hover, .nav-links a.active { color:var(--sky-deep); border-bottom-color:var(--sky-deep); font-weight: 600; }
+
+.nav-item-dropdown { position: relative; display: flex; align-items: center; height: 60px; }
+.dropdown-menu {
+  display: none; position: absolute; top: 60px; left: 0; background: rgba(255,255,255,0.98); border: 1px solid rgba(0,0,0,0.05); border-radius: 0 0 8px 8px; box-shadow: 0 10px 30px rgba(18, 38, 56, 0.08); flex-direction: column; min-width: 180px; overflow: hidden; padding: 8px 0;
+}
+.nav-item-dropdown:hover .dropdown-menu { display: flex; }
+.dropdown-menu a { height: 44px; padding: 0 24px; display: flex; align-items: center; font-size: 13px; font-weight: 500; color: var(--text-soft); text-decoration: none; transition: all 0.2s; border-bottom: none; }
+.dropdown-menu a:hover { background: var(--sky-pale); color: var(--sky-deep); font-weight: 600; border-bottom: none;}
+
+/* HERO */
+#hero { margin-top:60px; margin-right:32px; display:grid; grid-template-columns:1fr 1fr; min-height:calc(100vh - 60px); }
+.hero-left { background:#E6ECF1; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:480px; }
+.hero-left-placeholder { text-align:center; color:var(--text-xs); }
+.hero-left-placeholder p { font-size:13px; font-weight:400; letter-spacing:0.02em; line-height:1.7; }
+.hero-right { background:var(--sky-pale); background-image:repeating-linear-gradient(90deg, transparent, transparent 28px, var(--stripe-col) 28px, var(--stripe-col) 30px); display:flex; flex-direction:column; justify-content:center; padding:80px; position:relative; }
+.hero-eyebrow { font-size:13px; font-weight:600; color:var(--sky-deep); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:24px; }
+.hero-title { font-size:clamp(28px,4vw,56px); font-weight:800; line-height:1.2; color:var(--navy); margin-bottom:28px; letter-spacing:-0.02em; }
+.hero-desc { font-size:15px; font-weight:400; line-height:1.8; color:var(--text-soft); max-width:400px; margin-bottom:40px; }
+.btn-primary { display:inline-block; background:var(--navy); color:white; text-decoration:none; font-size:13px; font-weight:600; letter-spacing:0.05em; padding:16px 40px; border-radius:4px; border:none; cursor:pointer; transition:background 0.3s, transform 0.2s; align-self:flex-start; }
+.btn-primary:hover { background:var(--sky-deep); transform:translateY(-2px); }
+
+/* TICKER */
+.ticker { background:var(--text); overflow:hidden; white-space:nowrap; padding:14px 0; margin-right:32px; }
+.ticker-track { display:inline-flex; animation:slide 24s linear infinite; }
+.ticker-item { font-size:11px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.7); padding:0 40px; display:inline-flex; align-items:center; gap:16px; }
+.ticker-item::after { content:'•'; color:var(--sky-mid); font-size:14px; }
+@keyframes slide { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* SECTIONS */
+section { padding:120px 64px; margin-right:32px; }
+.section-wrap { max-width:1100px; margin:0 auto; }
+.section-label { display:inline-block; font-size:11px; font-weight:700; color:var(--sky-deep); letter-spacing:0.1em; margin-bottom:16px; background: var(--sky-light); padding: 4px 12px; border-radius: 4px; text-transform: uppercase; }
+.section-title { font-size:clamp(24px,3vw,42px); font-weight:800; color:var(--navy); line-height:1.3; margin-bottom:16px; letter-spacing:-0.02em; }
+.section-sub { font-size:15px; font-weight:400; color:var(--text-soft); line-height:1.8; }
+
+/* SHORTCUTS */
+#shortcuts { background:var(--white); }
+.shortcut-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:24px; max-width:1100px; margin:0 auto; margin-top:48px; }
+.shortcut-card { border:1px solid var(--sky-light); border-radius:12px; padding:48px 32px; text-align:center; background:var(--off-white); cursor:pointer; transition:all 0.3s ease; }
+.shortcut-card:hover { background:var(--white); transform:translateY(-6px); box-shadow:0 16px 40px rgba(18, 38, 56, 0.05); border-color:var(--sky-mid); }
+.shortcut-card .icon { font-size:36px; display:block; margin-bottom:20px; }
+.shortcut-card h4 { font-size:18px; font-weight:800; color:var(--navy); margin-bottom:12px; }
+.shortcut-card p { font-size:13px; color:var(--text-soft); line-height:1.6; }
+
+/* ================= 캘린더 뷰 스타일 ================= */
+.calendar-container { max-width: 1000px; margin: 0 auto 56px; background: var(--white); border: 1px solid var(--sky-light); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(18, 38, 56, 0.02); }
+.calendar-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; background: var(--navy); color: white; }
+.calendar-header button { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 4px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.calendar-header button:hover { background: white; color: var(--navy); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--sky-light); }
+.calendar-day-name { text-align: center; padding: 12px 0; font-size: 12px; font-weight: 700; color: var(--text-soft); background: var(--off-white); border-bottom: 1px solid var(--sky-light); border-right: 1px solid var(--sky-light); }
+.calendar-day-name:last-child { border-right: none; }
+.calendar-day { min-height: 100px; padding: 8px; border-right: 1px solid var(--sky-light); border-bottom: 1px solid var(--sky-light); display: flex; flex-direction: column; gap: 4px; }
+.calendar-day.empty { background: #f9fafb; }
+.calendar-day.today { background: var(--sky-pale); box-shadow: inset 0 0 0 2px var(--sky-mid); }
+.calendar-day:nth-child(7n) { border-right: none; }
+.calendar-date-num { font-size: 13px; font-weight: 700; color: var(--navy); align-self: flex-end; margin-bottom: 4px; }
+.calendar-event { font-size: 11px; background: var(--sky-light); color: var(--navy); padding: 6px; border-radius: 4px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.calendar-event .ev-member { font-weight: 800; color: var(--sky-deep); display: inline-block; margin-right: 4px;}
+
+/* SCHEDULE LIST (캘린더 하단 리스트) 스타일 */
+.schedule-list-box { display: flex; flex-direction: column; gap: 16px; max-width: 1000px; margin: 0 auto; }
+.schedule-item { display: flex; align-items: center; background: var(--white); border: 1px solid var(--sky-light); border-radius: 8px; padding: 20px 24px; transition: all 0.3s; }
+.schedule-item:hover { border-color: var(--sky-mid); box-shadow: 0 8px 20px rgba(18, 38, 56, 0.03); transform: translateX(4px); }
+.schedule-date-box { min-width: 80px; text-align: center; border-right: 1px dashed var(--sky-light); padding-right: 20px; margin-right: 20px; }
+.schedule-date-box .month { display: block; font-size: 11px; font-weight: 700; color: var(--sky-deep); text-transform: uppercase; letter-spacing: 0.05em; }
+.schedule-date-box .day { display: block; font-size: 28px; font-weight: 800; color: var(--navy); line-height: 1; margin-top: 4px; }
+.schedule-info { flex-grow: 1; }
+.schedule-tag-wrap { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+.schedule-member { font-size: 11px; font-weight: 800; color: var(--navy); }
+.schedule-tag { display: inline-block; background: var(--sky-pale); color: var(--sky-deep); font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 4px; }
+.schedule-info h4 { font-size: 15px; font-weight: 600; color: var(--text); }
+.schedule-actions { margin-left: 16px; display: flex; gap: 8px; }
+.schedule-actions button { background: none; border: 1px solid var(--sky-light); color: var(--text-soft); padding: 6px 12px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.schedule-actions button:hover { background: var(--sky-pale); color: var(--navy); border-color: var(--sky-mid); }
+.schedule-actions button.del:hover { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+
+/* INTRO & SUB-TABS */
+#intro { background:var(--white); text-align:center; min-height: 100vh; }
+.intro-big { font-size:clamp(18px,2vw,24px); font-weight:400; line-height:1.9; color:var(--text); max-width:720px; margin:0 auto; letter-spacing:-0.01em; }
+.intro-big em { font-style:normal; font-weight:700; color:var(--sky-deep); }
+.intro-tabs { display: inline-flex; gap: 48px; border-bottom: 1px solid var(--sky-light); padding-bottom: 16px; margin-top: 80px; margin-bottom: 56px; overflow-x: auto; max-width: 100%; white-space: nowrap;}
+.intro-tab { font-size: 14px; font-weight: 600; color: var(--text-xs); cursor: pointer; position: relative; transition: color 0.3s; text-transform: uppercase; letter-spacing: 0.05em; }
+.intro-tab:hover { color: var(--sky-deep); }
+.intro-tab.active { color: var(--navy); }
+.intro-tab.active::after { content: ''; position: absolute; bottom: -17px; left: 0; right: 0; height: 2px; background: var(--navy); }
+.intro-tab-panel { display: none; }
+.intro-tab-panel.active { display: block; }
+.intro-tab-panel h3 { font-size:24px; font-weight:800; color:var(--navy); margin-bottom:20px; letter-spacing:-0.02em; }
+.intro-tab-panel p { font-size:16px; font-weight:400; color:var(--text-soft); line-height:1.9; max-width:760px; margin:0 auto; }
+
+/* MEMBERS, RELATIONSHIP, RULES, WELFARE, TALENT, HIRING */
+#members { background:var(--off-white); min-height: 100vh;}
+.members-header { text-align:center; margin-bottom:72px; }
+.members-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; max-width:1100px; margin:0 auto; }
+.member-card { background:var(--white); border:1px solid rgba(0,0,0,0.04); border-radius:12px; padding:40px 24px; text-align:center; box-shadow: 0 10px 30px rgba(18, 38, 56, 0.03); transition:all 0.3s ease; position:relative; overflow:hidden; }
+.member-card:hover { box-shadow: 0 20px 50px rgba(18, 38, 56, 0.08); transform:translateY(-6px); }
+.member-avatar { width:88px; height:88px; border-radius:50%; background:var(--sky-pale); margin:0 auto 20px; display:flex; align-items:center; justify-content:center; font-size:32px; border:1px solid var(--sky-light); }
+.member-role-badge { display:inline-block; background:var(--sky-light); color:var(--sky-deep); font-size:11px; font-weight:600; letter-spacing:0.02em; padding:4px 12px; border-radius:4px; margin-bottom:12px; }
+.member-name { font-size:20px; font-weight:800; color:var(--navy); margin-bottom:12px; letter-spacing:-0.01em; }
+.member-duties { font-size:13px; font-weight:400; color:var(--text-soft); line-height:1.7; }
+
+#relationship { background:var(--navy); min-height: 100vh; display: flex; align-items: center; }
+#relationship .section-label { color:var(--white); background: rgba(255,255,255,0.1); }
+#relationship .section-title { color:white; }
+.rel-inner { display:grid; grid-template-columns:1fr 2fr; gap:80px; align-items:center; max-width:1000px; margin:0 auto; }
+.rel-placeholder { aspect-ratio:16/9; background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; color:rgba(255,255,255,0.4); font-size:13px; font-weight: 500; letter-spacing:0.05em; }
+.rel-placeholder .icon { font-size:40px; opacity:0.5; }
+.rel-desc p { font-size:15px; font-weight:300; line-height:1.9; color:rgba(255,255,255,0.7); margin-bottom:32px; }
+.rel-badge { display:inline-block; border:1px solid rgba(255,255,255,0.2); color:white; font-size:11px; font-weight:600; letter-spacing:0.05em; padding:10px 20px; border-radius:4px; background: rgba(255,255,255,0.05); }
+
+#rules { background:var(--cream); min-height: 100vh; }
+.rules-inner { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; max-width:1000px; margin:0 auto; }
+.rules-list { display:flex; flex-direction:column; gap:0; }
+.rule-item { display:flex; gap:24px; padding:28px 0; border-bottom:1px solid var(--sky-light); }
+.rule-item:first-child { border-top:1px solid var(--sky-light); }
+.rule-num { font-size:14px; font-weight:800; color:var(--sky); min-width:28px; padding-top:2px; }
+.rule-content h4 { font-size:16px; font-weight:700; color:var(--navy); margin-bottom:8px; }
+.rule-content p { font-size:14px; font-weight:400; color:var(--text-soft); line-height:1.7; }
+.rules-side { position:sticky; top:100px; }
+.rules-side-card { background:var(--navy); color:white; border-radius:8px; padding:48px; position:relative; overflow:hidden; box-shadow: 0 20px 40px rgba(18, 38, 56, 0.1); }
+.rules-side-card::before { content:'⚖️'; position:absolute; bottom:-16px; right:16px; font-size:100px; opacity:0.06; }
+.rules-side-card h3 { font-size:22px; font-weight:800; margin-bottom:20px; line-height:1.4; letter-spacing:-0.02em; }
+.rules-side-card p { font-size:14px; font-weight:300; line-height:1.8; opacity:0.9; margin-bottom:20px; }
+.rules-note { border-top:1px solid rgba(255,255,255,0.1); padding-top:20px; font-size:13px; font-weight:400; line-height:1.7; opacity:0.6; }
+
+#welfare { background:var(--white); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+.welfare-header { text-align:center; margin-bottom:72px; }
+.welfare-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; max-width:1000px; margin:0 auto; }
+.welfare-card { border:1px solid var(--sky-light); border-radius:8px; padding:48px 32px; background:var(--off-white); text-align:center; transition:all 0.3s; }
+.welfare-card:hover { box-shadow:0 16px 40px rgba(18, 38, 56, 0.04); transform:translateY(-4px); background:var(--white); }
+.welfare-icon { font-size:40px; display:block; margin-bottom:24px; }
+.welfare-card h3 { font-size:20px; font-weight:800; color:var(--navy); margin-bottom:16px; letter-spacing:-0.01em; }
+.welfare-card p { font-size:14px; font-weight:400; color:var(--text-soft); line-height:1.8; }
+
+#talent { background:var(--sky-pale); min-height: 100vh; display: flex; align-items: center; }
+.talent-layout { display:grid; grid-template-columns:1fr 1.5fr; gap:80px; align-items:center; max-width:1000px; margin:0 auto; }
+.talent-items { display:flex; flex-direction:column; gap:0; }
+.talent-item { display:flex; align-items:flex-start; gap:32px; padding:36px 0; border-bottom:1px solid var(--sky-light); transition:all 0.3s; cursor:default; }
+.talent-item:first-child { border-top:1px solid var(--sky-light); }
+.talent-num { font-size:32px; font-weight:800; color:var(--sky-mid); line-height:1; transition:color 0.3s; min-width:40px; }
+.talent-item:hover .talent-num { color:var(--sky-deep); }
+.talent-text h4 { font-size:18px; font-weight:800; color:var(--navy); margin-bottom:10px; }
+.talent-text p { font-size:14px; font-weight:400; color:var(--text-soft); line-height:1.7; }
+
+#hiring { background:var(--navy); color:white; position:relative; overflow:hidden; min-height: 100vh; display: flex; align-items: center;}
+#hiring::before { content:''; position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(255,255,255,0.02) 40px,rgba(255,255,255,0.02) 41px); }
+.hiring-inner { display:grid; grid-template-columns:1fr auto; gap:80px; align-items:center; max-width:1000px; margin:0 auto; position:relative; z-index:1; }
+#hiring .section-label { color:var(--white); background:rgba(255,255,255,0.1); }
+#hiring .section-title { color:white; }
+#hiring .section-sub { color:rgba(255,255,255,0.6); }
+.hiring-conditions { margin-top:36px; display:flex; flex-direction:column; gap:16px; }
+.hiring-cond { display:flex; align-items:flex-start; gap:12px; font-size:14px; font-weight:300; color:rgba(255,255,255,0.8); line-height:1.6; }
+.hiring-cond::before { content:'—'; color:var(--sky-mid); flex-shrink:0; font-weight:700; }
+.hiring-cta { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:48px; text-align:center; flex-shrink:0; min-width:260px; }
+.hiring-cta .big-emoji { font-size:56px; display:block; margin-bottom:16px; }
+.hiring-cta p { font-size:13px; font-weight:400; color:rgba(255,255,255,0.6); margin-bottom:28px; line-height:1.7; }
+.btn-hiring { display:block; background:white; color:var(--navy); font-size:12px; font-weight:700; letter-spacing:0.05em; padding:16px 24px; text-decoration:none; border-radius:4px; transition:all 0.3s; }
+.btn-hiring:hover { background:var(--sky-light); }
+
+/* NEWS & Form Styles */
+.news-header { text-align:center; margin-bottom:72px; }
+.news-grid { display:grid; grid-template-columns:1.5fr 1fr; gap:32px; max-width:1000px; margin:0 auto; }
+.news-featured-wrap { display:flex; flex-direction:column; }
+.news-featured { background:var(--navy); border-radius:8px; padding:56px 48px; color:white; transition:background 0.3s; position:relative; overflow:hidden; box-shadow: 0 20px 40px rgba(18, 38, 56, 0.08); height:100%; display:flex; flex-direction:column; }
+.news-featured::after { content:'📰'; position:absolute; bottom:-12px; right:12px; font-size:100px; opacity:0.05; pointer-events:none; }
+.news-tag { display:inline-block; background:rgba(255,255,255,0.15); font-size:11px; font-weight:600; letter-spacing:0.05em; padding:6px 14px; border-radius:4px; margin-bottom:24px; align-self:flex-start; }
+.news-featured h3 { font-size:26px; font-weight:800; line-height:1.4; margin-bottom:16px; letter-spacing:-0.02em; }
+.news-featured p { font-size:15px; font-weight:300; line-height:1.8; opacity:0.8; margin-bottom:32px; flex-grow: 1; }
+.news-featured-footer { display:flex; justify-content:space-between; align-items:flex-end; }
+.news-date { font-size:12px; font-weight:500; color:rgba(255,255,255,0.5); }
+
+.news-actions button { background:rgba(255,255,255,0.15); color:white; border:1px solid rgba(255,255,255,0.2); padding:6px 14px; border-radius:4px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s; margin-left:8px; z-index:10; position:relative; }
+.news-actions button:hover { background:white; color:var(--navy); }
+.news-actions button.btn-delete:hover { background:#ef4444; color:white; border-color:#ef4444; }
+
+.news-list { display:flex; flex-direction:column; gap:16px; max-height: 500px; overflow-y: auto; padding-right: 10px; }
+.news-list::-webkit-scrollbar { width: 6px; }
+.news-list::-webkit-scrollbar-thumb { background: var(--sky-mid); border-radius: 4px; }
+.news-item { background:var(--white); border:1px solid var(--sky-light); border-radius:8px; padding:24px; cursor:pointer; transition:all 0.3s; }
+.news-item:hover { border-color:var(--sky-mid); box-shadow: 0 10px 20px rgba(18, 38, 56, 0.03); transform:translateX(4px); }
+.news-item-tag { font-size:11px; font-weight:700; color:var(--sky-deep); margin-bottom:8px; }
+.news-item h4 { font-size:15px; font-weight:600; color:var(--text); line-height:1.5; margin-bottom:10px; }
+.news-item .news-date { color:var(--text-xs); }
+
+.btn-more { display: inline-block; padding: 14px 40px; border: 1px solid var(--sky-mid); border-radius: 50px; color: var(--navy); font-size: 14px; font-weight: 700; background: transparent; cursor: pointer; transition: all 0.3s; }
+.btn-more:hover { background: var(--sky-deep); border-color: var(--sky-deep); color: white; }
+
+.news-form-container { background: var(--off-white); border: 1px solid var(--sky-light); border-radius: 12px; padding: 48px; max-width: 1000px; margin: 48px auto 0; box-shadow: 0 10px 30px rgba(18,38,56,0.02); }
+.news-form-container h3 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 24px; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-soft); }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 14px; border: 1px solid var(--sky-light); border-radius: 6px; font-family: inherit; font-size: 14px; outline: none; transition: border 0.3s; background: white; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--sky); }
+.form-group textarea { resize: vertical; min-height: 100px; }
+.btn-submit { background: var(--navy); color: white; border: none; padding: 14px 32px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+.btn-submit:hover { background: var(--sky-deep); }
+.btn-cancel { background: transparent; color: var(--text-soft); border: 1px solid var(--sky-mid); padding: 14px 32px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.3s; margin-right: 8px; display: none; }
+.btn-cancel:hover { background: var(--sky-pale); color: var(--navy); }
+
+/* FOOTER */
+footer { background:var(--navy); padding:64px; text-align:center; margin-right:32px; border-top:1px solid rgba(255,255,255,0.05); }
+.footer-wordmark { font-size:28px; font-weight:800; color:white; margin-bottom:12px; letter-spacing:0.02em; }
+.footer-sub { font-size:11px; font-weight:500; letter-spacing:0.1em; color:rgba(255,255,255,0.4); margin-bottom:32px; }
+footer p { font-size:13px; font-weight:400; color:rgba(255,255,255,0.5); line-height:1.8; margin-bottom:6px; }
+.footer-secret { display:inline-block; margin-top:24px; border:1px solid rgba(255,255,255,0.15); border-radius:4px; padding:8px 24px; font-size:11px; font-weight:600; color:rgba(255,255,255,0.6); }
+
+/* ANIMATIONS */
+.fade-up { opacity:0; transform:translateY(20px); transition:opacity 0.6s ease-out, transform 0.6s ease-out; }
+.fade-up.visible { opacity:1; transform:translateY(0); }
+
+/* ================= 모바일 반응형 (900px 이하) ================= */
+@media (max-width:900px) {
+  .side-label { display:none; }
+  
+  nav { right:0; padding:0 24px; }
+  .mobile-menu-btn { display: block; }
+  .nav-menu-wrapper { 
+    display: none; position: absolute; top: 60px; left: 0; right: 0; background: rgba(255,255,255,0.98); 
+    flex-direction: column; padding: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); margin-left: 0;
+  }
+  .nav-menu-wrapper.active { display: flex; }
+  .nav-links { flex-direction: column; align-items: flex-start; width: 100%; margin-bottom: 10px; }
+  .nav-links > a, .nav-item-dropdown > a { width: 100%; height: auto; padding: 14px 10px; border-bottom: 1px solid var(--sky-light); }
+  .nav-links a:hover, .nav-links a.active { border-bottom-color: var(--sky-deep); }
+  
+  .nav-item-dropdown { flex-direction: column; align-items: flex-start; height: auto; width: 100%; }
+  .dropdown-menu { position: static; display: flex; box-shadow: none; border: none; background: transparent; padding: 10px 0 0 20px; width: 100%; }
+  .dropdown-menu a { height: auto; padding: 10px; border-bottom: 1px dashed var(--sky-pale); }
+
+  #hero, .rel-inner, .rules-inner, .talent-layout, .hiring-inner, .news-grid { grid-template-columns:1fr; }
+  .shortcut-grid { grid-template-columns:repeat(2,1fr); }
+  .members-grid { grid-template-columns:repeat(2,1fr); }
+  .welfare-grid { grid-template-columns:1fr; }
+  
+  .form-group[style] { grid-template-columns: 1fr !important; }
+  
+  section, footer, .ticker { margin-right:0; }
+  #hero { margin-right:0; }
+  .hero-right { padding:64px 32px; }
+  section { padding:80px 24px; }
+  .intro-tabs { gap: 24px; }
+  
+  .calendar-day { min-height: 80px; padding: 4px; }
+  .calendar-event { font-size: 9px; padding: 4px; }
+}
+</style>
+</head>
+<body>
+
+<div id="login-overlay">
+  <div class="login-box">
+    <h1>Wallu</h1>
+    <p>Professional Slackers Only</p>
+    <form id="login-form">
+      <input type="password" id="login-pw" placeholder="PASSWORD" required>
+      <button type="submit">입장하기</button>
+    </form>
+  </div>
+</div>
+
+<div class="side-label"><span>Official Wallu Membership</span></div>
+
+<nav>
+  <a class="nav-logo" id="logo-home">Wallu</a>
+  <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+  
+  <div class="nav-menu-wrapper" id="nav-menu-wrapper">
+    <div class="nav-links">
+      <div class="nav-item-dropdown">
+        <a href="#" class="nav-tab active" data-target="view-intro">Wallu 소개</a>
+        <div class="dropdown-menu">
+          <a href="#" class="dropdown-link" data-target="view-intro" data-sub-tab="philosophy">Philosophy</a>
+          <a href="#" class="dropdown-link" data-target="view-intro" data-sub-tab="vision">Vision</a>
+          <a href="#" class="dropdown-link" data-target="view-intro" data-sub-tab="execution">Execution Principles</a>
+        </div>
+      </div>
+      <a href="#" class="nav-tab" data-target="view-members">멤버소개</a>
+      <a href="#" class="nav-tab" data-target="view-relationship">관계도</a>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="nav-tab" data-target="view-rules">규정</a>
+      <a href="#" class="nav-tab" data-target="view-welfare">복지</a>
+      <a href="#" class="nav-tab" data-target="view-talent">인재상</a>
+      <a href="#" class="nav-tab" data-target="view-hiring">채용공고</a>
+      <a href="#" class="nav-tab" data-target="view-schedule">공식 일정</a>
+      <a href="#" class="nav-tab" data-target="view-news">뉴스</a>
+    </div>
+  </div>
+</nav>
+
+<div id="view-main" class="page-view active">
+  <section id="hero" style="padding:0; margin-top:60px;">
+    <div class="hero-left">
+      <div class="hero-left-placeholder">
+        <p>[멤버 사진 및 활동 사진<br>추후 업로드 공간]</p>
+      </div>
+    </div>
+    <div class="hero-right">
+      <p class="hero-eyebrow">A New Working Paradigm</p>
+      <h1 class="hero-title">Tools &amp; Healing Spaces<br>For Slacking-Wired<br>Employees</h1>
+      <p class="hero-desc">근무시간에 당당하게, 하지만 아무도 모르게. 완벽한 화면 전환 스킬과 고도의 집중력으로 월급을 루팡하는 우리들의 비밀스러운 공간에 오신 것을 환영합니다.</p>
+      <button class="btn-primary" onclick="document.querySelector('.nav-tab[data-target=\'view-intro\']').click()">Wallu 철학 보기</button>
+    </div>
+  </section>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      <span class="ticker-item">Professional Slacker</span>
+      <span class="ticker-item">Excel Master</span>
+      <span class="ticker-item">Wallu</span>
+      <span class="ticker-item">Silent Innovator</span>
+      <span class="ticker-item">Strategic Hideaway</span>
+      <span class="ticker-item">Professional Slacker</span>
+      <span class="ticker-item">Excel Master</span>
+      <span class="ticker-item">Wallu</span>
+      <span class="ticker-item">Silent Innovator</span>
+      <span class="ticker-item">Strategic Hideaway</span>
+      <span class="ticker-item">Professional Slacker</span>
+      <span class="ticker-item">Excel Master</span>
+      <span class="ticker-item">Wallu</span>
+      <span class="ticker-item">Silent Innovator</span>
+      <span class="ticker-item">Strategic Hideaway</span>
+    </div>
+  </div>
+
+  <section id="shortcuts">
+    <div class="section-wrap fade-up" style="text-align:center;">
+      <span class="section-label">Quick Links</span>
+      <h2 class="section-title">Wallu 핵심 매뉴얼</h2>
+      <p class="section-sub">루팡의 세계로 진입하기 위한 주요 정보들을 빠르게 확인하세요.</p>
+      <div class="shortcut-grid">
+        <div class="shortcut-card" onclick="document.querySelector('.nav-tab[data-target=\'view-rules\']').click()">
+          <span class="icon">⚖️</span>
+          <h4>규정</h4>
+          <p>Wallu 운영 및 철저한 보안 원칙</p>
+        </div>
+        <div class="shortcut-card" onclick="document.querySelector('.nav-tab[data-target=\'view-welfare\']').click()">
+          <span class="icon">🎁</span>
+          <h4>복지</h4>
+          <p>구성원을 위한 프리미엄 혜택</p>
+        </div>
+        <div class="shortcut-card" onclick="document.querySelector('.nav-tab[data-target=\'view-talent\']').click()">
+          <span class="icon">💎</span>
+          <h4>인재상</h4>
+          <p>우리가 추구하는 핵심 역량</p>
+        </div>
+        <div class="shortcut-card" onclick="document.querySelector('.nav-tab[data-target=\'view-hiring\']').click()">
+          <span class="icon">🤝</span>
+          <h4>채용공고</h4>
+          <p>Wallu와 함께할 새로운 인턴</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="schedule-preview" style="background:var(--sky-pale);">
+    <div class="section-wrap fade-up" style="max-width: 900px; text-align: center;">
+      <span class="section-label">Official Schedule</span>
+      <h2 class="section-title">Wallu 공식 일정</h2>
+      <p class="section-sub" style="margin-bottom: 40px;">Wallu의 다가오는 중요 이벤트 및 휴가 일정을 확인하세요.</p>
+      
+      <div id="main-schedule-list" class="schedule-list-box">
+        <p style="text-align:center; color:var(--text-xs); font-size:13px; margin-top:20px;">일정 데이터를 불러오는 중입니다...</p>
+      </div>
+
+      <div style="margin-top: 40px;">
+        <button class="btn-more" onclick="document.querySelector('.nav-tab[data-target=\'view-schedule\']').click();">일정 달력 보기 ➔</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="news-preview" style="background:var(--cream); min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
+    <div class="news-header fade-up">
+      <span class="section-label">뉴스 기사</span>
+      <h2 class="section-title">Wallu 최신 뉴스</h2>
+      <p class="section-sub">Wallu와 관련된 주요 소식 및 단톡방 주요 이슈를 전합니다.</p>
+    </div>
+    <div class="news-grid fade-up">
+      <div id="main-featured-container" class="news-featured-wrap"></div>
+      <div id="main-list-container" class="news-list">
+        <p style="text-align:center; color:var(--text-xs); font-size:13px; margin-top:20px;">데이터를 불러오는 중이거나 등록된 기사가 없습니다.</p>
+      </div>
+    </div>
+    <div class="fade-up" style="text-align: center; margin-top: 56px;">
+      <button class="btn-more" onclick="document.querySelector('.nav-tab[data-target=\'view-news\']').click();">Wallu 뉴스 전체 보기 ➔</button>
+    </div>
+  </section>
+</div>
+
+<div id="view-intro" class="page-view">
+  <section id="intro">
+    <div class="section-wrap" style="max-width:1000px;">
+      <div class="fade-up" style="margin-bottom: 40px;">
+        <span class="section-label">Identity</span>
+        <h2 class="section-title">우리는 누구인가</h2>
+        <p class="intro-big">저는 <em>트라우마급 월요일</em>을 견디며,<br><em>점심 메뉴를 진지하게 고민</em>하고,<br><em>졸음과 처절하게 싸우는</em> 직장인들의 연대입니다.</p>
+      </div>
+      <div class="intro-tabs fade-up">
+        <div class="intro-tab active" data-tab="philosophy">Philosophy</div>
+        <div class="intro-tab" data-tab="vision">Vision</div>
+        <div class="intro-tab" data-tab="execution">Execution Principles</div>
+      </div>
+      <div class="intro-tab-contents">
+        <div id="tab-philosophy" class="intro-tab-panel fade-up active">
+          <h3>보이지 않는 효율의 미학</h3>
+          <p>단순히 시간을 보내는 것이 아닙니다. 우리는 9시부터 6시까지의 시간을 하나의 예술로 승화시킵니다.<br>모니터 앞에서의 치열한 정적, 마우스를 쥐고 있는 손끝의 평온함.<br>가장 완벽한 Wallu는 누구도 당신이 쉬고 있다는 사실을 눈치채지 못할 때 완성됩니다.<br>Wallu는 단순한 농땡이가 아닌, 직장인의 가장 지적이고 우아한 생존 전략입니다.</p>
+        </div>
+        <div id="tab-vision" class="intro-tab-panel fade-up">
+          <h3>일의 새로운 패러다임을 제시하다</h3>
+          <p>현대 사회에서 '월급 루팡'은 더 이상 부끄러운 단어가 아닙니다.<br>끝없는 업무 지시와 고도의 스트레스 환경 속에서 나만의 자아를 지켜내기 위한<br>최소한의 방어 기제이자, 고도의 멘탈 케어 시스템입니다.<br>당당하지만 은밀하게. 치열하지만 여유롭게.<br>Wallu는 트라우마급 월요일을 견뎌내는 모든 프로페셔널 슬래커들과 그 위대한 여정을 함께합니다.</p>
+        </div>
+        <div id="tab-execution" class="intro-tab-panel fade-up">
+          <h3 style="margin-bottom: 48px;">완벽한 루팡을 위한 3가지 혁신</h3>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:24px;">
+            <div style="border:1px solid var(--sky-light); padding:40px 24px; border-radius:8px; background:var(--off-white); text-align:center;">
+              <span style="font-size:32px; display:block; margin-bottom:16px;">🥷</span>
+              <h4 style="font-size:16px; font-weight:800; color:var(--navy); margin-bottom:12px;">Stealth Mode</h4>
+              <p style="font-size:14px; color:var(--text-soft); line-height:1.7;">상사의 시선이 닿는 순간, 0.1초 만에 복잡한 엑셀 화면으로 전환되는 경이로운 반사신경.</p>
+            </div>
+            <div style="border:1px solid var(--sky-light); padding:40px 24px; border-radius:8px; background:var(--off-white); text-align:center;">
+              <span style="font-size:32px; display:block; margin-bottom:16px;">🧘</span>
+              <h4 style="font-size:16px; font-weight:800; color:var(--navy); margin-bottom:12px;">Mental Care</h4>
+              <p style="font-size:14px; color:var(--text-soft); line-height:1.7;">쏟아지는 메일과 메신저 알림 속에서도 절대 평정심을 잃지 않는 고도의 마인드 컨트롤.</p>
+            </div>
+            <div style="border:1px solid var(--sky-light); padding:40px 24px; border-radius:8px; background:var(--off-white); text-align:center;">
+              <span style="font-size:32px; display:block; margin-bottom:16px;">🤝</span>
+              <h4 style="font-size:16px; font-weight:800; color:var(--navy); margin-bottom:12px;">Solidarity</h4>
+              <p style="font-size:14px; color:var(--text-soft); line-height:1.7;">보안등급 1급의 단톡방이라는 은밀한 공간에서 피어나는, 전우애보다 끈끈한 4인의 결속력.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="view-members" class="page-view">
+  <section id="members">
+    <div class="members-header fade-up">
+      <span class="section-label">멤버소개</span>
+      <h2 class="section-title">Wallu의 핵심 구성원</h2>
+      <p class="section-sub">각자의 직책에서 묵묵히 월급을 수령하며 단톡방을 지키는 정예 멤버들입니다.</p>
+    </div>
+    <div class="members-grid">
+      <div class="member-card fade-up">
+        <div class="member-avatar">👑</div>
+        <span class="member-role-badge">회장 / 오락부장</span>
+        <div class="member-name">배현지</div>
+        <div class="member-duties">방 운영 총괄 · 정책 승인<br>주주총회 개최 · 회식 추진<br>게임 기획 및 운영</div>
+      </div>
+      <div class="member-card fade-up">
+        <div class="member-avatar">📋</div>
+        <span class="member-role-badge">인사부장 / 심심해부장</span>
+        <div class="member-name">이현경</div>
+        <div class="member-duties">연차 일정 관리<br>신규 멤버 스카우트<br>이모티콘 공유 · 분위기 활성화</div>
+      </div>
+      <div class="member-card fade-up">
+        <div class="member-avatar">🕐</div>
+        <span class="member-role-badge">뻐꾸기과장 / 졸려부장</span>
+        <div class="member-name">유세희</div>
+        <div class="member-duties">정해진 시간 공지 공유<br>시각 알림 운영<br>구성원 각성 지원</div>
+      </div>
+      <div class="member-card fade-up">
+        <div class="member-avatar">🍱</div>
+        <span class="member-role-badge">날씨부장 / 점메추부장</span>
+        <div class="member-name">이현주</div>
+        <div class="member-duties">익일 날씨 정보 공유<br>점심 메뉴 추천 담당<br>생존 정보 제공</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="view-relationship" class="page-view">
+  <section id="relationship">
+    <div class="rel-inner">
+      <div class="fade-up">
+        <span class="section-label">관계도</span>
+        <h2 class="section-title">멤버 &amp;<br>회사 관계도</h2>
+      </div>
+      <div class="rel-desc fade-up">
+        <p>Wallu 멤버들과 각자의 직장 동료, 상사, 거래처 등 회사 관계자들과의 복잡미묘한 관계를 시각화합니다.<br>기밀 등급 자료로 Wallu 멤버 한정 공개됩니다.</p>
+        <div class="rel-placeholder"><span class="icon">🕸️</span><span>관계도 업데이트 예정</span></div>
+        <br><span class="rel-badge">🔒 Coming Soon — 기밀 자료 취합 중</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="view-rules" class="page-view">
+  <section id="rules">
+    <div class="rules-inner">
+      <div class="fade-up">
+        <span class="section-label">규정</span>
+        <h2 class="section-title">Wallu 운영 규정</h2>
+        <p class="section-sub" style="margin-bottom:40px;">모든 멤버는 아래 규정을 숙지하고 준수할 의무가 있습니다.</p>
+        <div class="rules-list">
+          <div class="rule-item"><span class="rule-num">01</span><div class="rule-content"><h4>근무일 참여 의무</h4><p>모든 구성원은 근무일 기준 매일 참여하며 출근 시 반드시 인사한다.</p></div></div>
+          <div class="rule-item"><span class="rule-num">02</span><div class="rule-content"><h4>연차 사용 절차</h4><p>최소 1주일 전 사전 공유 필수. 부득이한 경우 전일 공유 예외 인정.</p></div></div>
+          <div class="rule-item"><span class="rule-num">03</span><div class="rule-content"><h4>정보 보안 준수</h4><p>방 외부 인원에게 내부 내용 일절 공유 금지. 모든 대화는 기밀 사항.</p></div></div>
+          <div class="rule-item"><span class="rule-num">04</span><div class="rule-content"><h4>직무 성실 이행</h4><p>성실히 수행하지 않을 경우 직급 강등 및 잡도리 절차 적용 가능.</p></div></div>
+          <div class="rule-item"><span class="rule-num">05</span><div class="rule-content"><h4>차별 및 배제 금지</h4><p>구성원 간 따돌림·차별·고립 행위를 엄격히 금지한다.</p></div></div>
+          <div class="rule-item"><span class="rule-num">06</span><div class="rule-content"><h4>의사결정 기준</h4><p>주요 안건은 구성원 과반수 찬성으로 승인. 회장이 최종 결정권 보유.</p></div></div>
+        </div>
+      </div>
+      <div class="rules-side fade-up">
+        <div class="rules-side-card">
+          <h3>단, 예외 조항이 있습니다.</h3>
+          <p>정산·감사 등 특수 기간에는 직무 미이행에 대한 조치를 예외로 인정합니다.</p>
+          <p>또한 <strong>사망 직전 상태</strong>일 경우 자율 퇴장이 가능합니다. (생존 최우선 원칙)</p>
+          <div class="rules-note">🔒 이 규정집은 Wallu 방 외부에 절대 유출 불가합니다. 지금 이걸 보고 있다면 당신은 이미 Wallu입니다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="view-welfare" class="page-view">
+  <section id="welfare">
+    <div class="welfare-header fade-up">
+      <span class="section-label">복지</span>
+      <h2 class="section-title">Wallu 복지 제도</h2>
+      <p class="section-sub">Wallu는 구성원의 행복을 최우선으로 생각합니다.</p>
+    </div>
+    <div class="welfare-grid fade-up">
+      <div class="welfare-card">
+        <span class="welfare-icon">🎂</span>
+        <h3>생일 복지</h3>
+        <p>구성원의 생일을 매년 진심으로 축하합니다. 사진 촬영 및 포토카드 제작을 진행하며, 생일 당사자가 파티 일정과 장소를 직접 제안합니다.</p>
+      </div>
+      <div class="welfare-card">
+        <span class="welfare-icon">🏢</span>
+        <h3>창립기념일</h3>
+        <p>Wallu 공식 창립일은 매년 <strong>3월 14일</strong>입니다. 해당 주 주말에 공식 회식을 진행하며, 공식 기념 행사로 분류됩니다.</p>
+      </div>
+      <div class="welfare-card">
+        <span class="welfare-icon">🎮</span>
+        <h3>오락 복지</h3>
+        <p>오락부장 주관 게임 기획 및 운영. 심심해부장이 무료 이모티콘을 공유하여 단톡방 분위기를 상시 활성화합니다.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="view-talent" class="page-view">
+  <section id="talent">
+    <div class="talent-layout">
+      <div class="fade-up">
+        <span class="section-label">인재상</span>
+        <h2 class="section-title">Wallu가 원하는 인재</h2>
+        <p class="section-sub">진정한 루팡이 되기 위한 핵심 역량입니다.</p>
+      </div>
+      <div class="talent-items fade-up">
+        <div class="talent-item">
+          <span class="talent-num">01</span><div class="talent-text"><h4>성실함</h4><p>매일 빠짐없이 단톡방에 출석하고, 자신의 직책을 묵묵히 수행하는 자세. 겉으론 일하는 척, 속으론 루팡.</p></div>
+        </div>
+        <div class="talent-item">
+          <span class="talent-num">02</span><div class="talent-text"><h4>책임감</h4><p>Wallu 내부 정보를 철저히 보안 유지하고, 주어진 직책의 역할을 끝까지 완수하는 강한 책임의식.</p></div>
+        </div>
+        <div class="talent-item">
+          <span class="talent-num">03</span><div class="talent-text"><h4>창의력</h4><p>근무시간을 창의적으로 활용하는 능력. 점심 메뉴 선정부터 게임 기획까지, 매 순간 아이디어를 냅니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="view-hiring" class="page-view">
+  <section id="hiring">
+    <div class="hiring-inner">
+      <div class="fade-up">
+        <span class="section-label">채용공고</span>
+        <h2 class="section-title">우리와 함께<br>루팡하실 분?</h2>
+        <p class="section-sub">Wallu는 현재 인턴 모집 중입니다. 뛰어난 보안 의식과 성실한 태도를 가진 분을 환영합니다.</p>
+        <div class="hiring-conditions">
+          <div class="hiring-cond">인턴 기간: 1~2주 (기간 내 모든 복지 전면 적용)</div>
+          <div class="hiring-cond">스카우트: 인사부장 이현경의 권한으로 후보 발굴</div>
+          <div class="hiring-cond">합격 판단: 회장 배현지의 최종 승인</div>
+          <div class="hiring-cond">정식 편입: 주주총회 최종 승인 후 확정</div>
+          <div class="hiring-cond">자격요건: 직장인, 단톡방 입장 의지, 보안 서약 동의</div>
+        </div>
+      </div>
+      <div class="hiring-cta fade-up">
+        <span class="big-emoji">💰</span>
+        <p>연봉: 월급 그대로<br>루팡 기술 습득 무료</p>
+        <a href="#" class="btn-hiring">지원하기</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="view-schedule" class="page-view">
+  <section id="schedule-detail" style="background:var(--sky-pale); min-height: 100vh;">
+    <div class="news-header fade-up">
+      <span class="section-label">Official Schedule</span>
+      <h2 class="section-title">Wallu 공식 일정 관리</h2>
+      <p class="section-sub">연차, 휴가, 회식, 기념일 등 주요 일정을 등록하고 공유하세요.</p>
+    </div>
+
+    <div class="calendar-container fade-up">
+      <div class="calendar-header">
+        <button id="cal-prev">&lt; 이전 달</button>
+        <h3 id="cal-month-year" style="margin:0; font-size: 20px; font-weight:800; letter-spacing: 0.1em;">2026. 04</h3>
+        <button id="cal-next">다음 달 &gt;</button>
+      </div>
+      <div class="calendar-grid" id="calendar-grid">
+        </div>
+    </div>
+
+    <div class="fade-up" style="margin-bottom: 56px;">
+      <div id="detail-schedule-list" class="schedule-list-box"></div>
+    </div>
+
+    <div class="news-form-container fade-up" id="schedule-form-section" style="background: white;">
+      <h3 id="sched-form-heading">📅 새로운 일정 등록하기</h3>
+      <form id="schedule-form">
+        <input type="hidden" id="edit-sched-id-input">
+        
+  <div class="form-group" style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px;">
+          <div style="display: flex; gap: 8px;">
+            <div style="flex:1;">
+              <label for="sched-start-date">시작일</label>
+              <input type="date" id="sched-start-date" required>
+            </div>
+            <div style="flex:1;">
+              <label for="sched-end-date">종료일</label>
+              <input type="date" id="sched-end-date" required>
+            </div>
+          </div>
+          <div>
+            <label for="sched-member-input">등록 멤버</label>
+            <select id="sched-member-input" required>
+              <option value="" disabled selected>멤버 선택</option>
+              <option value="배현지">👑 배현지 회장</option>
+              <option value="이현경">📋 이현경 인사</option>
+              <option value="유세희">🕐 유세희 뻐꾸기</option>
+              <option value="이현주">🍱 이현주 날씨</option>
+            </select>
+          </div>
+          <div>
+            <label for="sched-cat-input">일정 분류 (예: 연차, 회식)</label>
+            <input type="text" id="sched-cat-input" placeholder="예: 연차" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="sched-content-input">일정 내용</label>
+          <input type="text" id="sched-content-input" placeholder="예: 오후 반차" required>
+        </div>
+        <div style="text-align: right;">
+          <button type="button" id="btn-cancel-sched" class="btn-cancel" onclick="cancelSchedEdit()">취소</button>
+          <button type="submit" id="btn-submit-sched" class="btn-submit">일정 등록하기</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<div id="view-news" class="page-view">
+  <section id="news-detail" style="background:var(--cream); min-height: 100vh;">
+    <div class="news-header fade-up">
+      <span class="section-label">뉴스 기사</span>
+      <h2 class="section-title">Wallu 최신 뉴스</h2>
+      <p class="section-sub">Wallu와 관련된 주요 소식 및 단톡방 주요 이슈를 전합니다.</p>
+    </div>
+    
+    <div class="news-grid fade-up">
+      <div id="detail-featured-container" class="news-featured-wrap"></div>
+      <div id="detail-list-container" class="news-list"></div>
+    </div>
+
+    <div class="news-form-container fade-up" id="news-form-section">
+      <h3 id="form-heading">🖋️ 직접 Wallu 뉴스 제보하기</h3>
+      <form id="news-form">
+        <input type="hidden" id="edit-id-input">
+        <div class="form-group">
+          <label for="news-tag-input">카테고리 태그 (예: 속보, 단독, 오락, 데일리, 이벤트)</label>
+          <input type="text" id="news-tag-input" placeholder="예: 데일리" required>
+        </div>
+        <div class="form-group">
+          <label for="news-title-input">기사 제목</label>
+          <input type="text" id="news-title-input" placeholder="흥미로운 기사 제목을 적어주세요." required>
+        </div>
+        <div class="form-group">
+          <label for="news-content-input">기사 내용</label>
+          <textarea id="news-content-input" placeholder="사건의 전말을 상세히 적어주세요." required></textarea>
+        </div>
+        <div style="text-align: right;">
+          <button type="button" id="btn-cancel-edit" class="btn-cancel" onclick="cancelEdit()">취소</button>
+          <button type="submit" id="btn-submit-news" class="btn-submit">기사 등록하기</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="footer-wordmark">Wallu</div>
+  <div class="footer-sub">Professional Slackers Since 3.14</div>
+  <p>회장: 배현지 · 인사부장: 이현경 · 뻐꾸기과장: 유세희 · 날씨부장: 이현주</p>
+  <p>창립 3월 14일 · 월급 루팡 공식 단체</p>
+  <div class="footer-secret">🔒 이 사이트는 Wallu 멤버 한정 기밀 자료입니다</div>
+</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD3-oqUdQDzSsyZZy_H_oeCH8fBiL7NT4Q",
+    authDomain: "wallu-portal.firebaseapp.com",
+    projectId: "wallu-portal",
+    storageBucket: "wallu-portal.firebasestorage.app",
+    messagingSenderId: "22944472020",
+    appId: "1:22944472020:web:25a664d683aae495d9d441"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // 전역 상태
+  let allNewsData = [];
+  let currentFeaturedId = null;
+  let allSchedData = [];
+  
+  // 캘린더 표시용 현재 날짜 상태
+  let currentCalDate = new Date(); 
+
+  const handleFirebaseError = (error) => {
+    console.error(error);
+    if(error.code === 'permission-denied') alert("⚠️ Firebase 권한 거부. 규칙이 테스트 모드인지 확인해주세요.");
+    else alert("데이터를 처리하는 중 오류가 발생했습니다.");
+  };
+
+  const formatShortDate = (dateString) => {
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return { month: 'ERR', day: '00' };
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    return { month: months[d.getMonth()], day: d.getDate().toString().padStart(2, '0') };
+  };
+
+  // ================= 1. 뉴스 렌더링 및 CRUD =================
+  function renderNews() {
+    const containers = [
+      { featured: 'main-featured-container', list: 'main-list-container' },
+      { featured: 'detail-featured-container', list: 'detail-list-container' }
+    ];
+
+    if (allNewsData.length === 0) {
+      containers.forEach(c => {
+        document.getElementById(c.featured).innerHTML = '';
+        document.getElementById(c.list).innerHTML = '<p style="text-align:center; color:var(--text-xs); font-size:13px; margin-top:20px;">아직 등록된 기사가 없습니다.</p>';
+      });
+      return;
+    }
+
+    const featuredNews = allNewsData.find(n => n.id === currentFeaturedId) || allNewsData[0];
+    currentFeaturedId = featuredNews.id;
+    const listNews = allNewsData.filter(n => n.id !== currentFeaturedId);
+
+    const buildFeaturedHTML = (news) => `
+      <div class="news-featured">
+        <div class="news-tag">📌 ${news.tag}</div>
+        <h3>${news.title}</h3>
+        <p>${news.content || ''}</p>
+        <div class="news-featured-footer">
+          <div class="news-date">${news.date}</div>
+          <div class="news-actions">
+            <button onclick="window.startEditArticle('${news.id}')">수정</button>
+            <button class="btn-delete" onclick="window.deleteArticle('${news.id}')">삭제</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const buildListHTML = (news) => `
+      <div class="news-item fade-up visible" onclick="window.changeFeatured('${news.id}')">
+        <div class="news-item-tag">${news.tag}</div>
+        <h4>${news.title}</h4>
+        <div class="news-date">${news.date}</div>
+      </div>
+    `;
+
+    containers.forEach(c => {
+      document.getElementById(c.featured).innerHTML = buildFeaturedHTML(featuredNews);
+      const listEl = document.getElementById(c.list);
+      listEl.innerHTML = '';
+      if(listNews.length === 0) listEl.innerHTML = '<p style="text-align:center; color:var(--text-xs); font-size:13px;">다른 기사가 없습니다.</p>';
+      else listNews.forEach(n => listEl.innerHTML += buildListHTML(n));
+    });
+  }
+
+  onSnapshot(query(collection(db, "walluNews"), orderBy("createdAt", "desc")), (snapshot) => {
+    allNewsData = [];
+    snapshot.forEach((doc) => allNewsData.push({ id: doc.id, ...doc.data() }));
+    renderNews();
+  }, handleFirebaseError);
+
+  window.changeFeatured = (id) => { currentFeaturedId = id; renderNews(); };
+  window.deleteArticle = async (id) => {
+    if(confirm("이 기사를 정말 삭제하시겠습니까?")) {
+      try { await deleteDoc(doc(db, "walluNews", id)); alert("삭제되었습니다."); }
+      catch(error) { handleFirebaseError(error); }
+    }
+  };
+
+  window.startEditArticle = (id) => {
+    const n = allNewsData.find(x => x.id === id);
+    if(!n) return;
+    document.querySelector('.nav-tab[data-target="view-news"]').click();
+    setTimeout(() => document.getElementById('news-form-section').scrollIntoView({ behavior: 'smooth' }), 100);
+    document.getElementById('edit-id-input').value = n.id;
+    document.getElementById('news-tag-input').value = n.tag;
+    document.getElementById('news-title-input').value = n.title;
+    document.getElementById('news-content-input').value = n.content;
+    document.getElementById('form-heading').innerText = "📝 기사 수정하기";
+    document.getElementById('btn-submit-news').innerText = "기사 수정 완료";
+    document.getElementById('btn-cancel-edit').style.display = "inline-block";
+  };
+
+  window.cancelEdit = () => {
+    document.getElementById('news-form').reset();
+    document.getElementById('edit-id-input').value = '';
+    document.getElementById('form-heading').innerText = "🖋️ 직접 Wallu 뉴스 제보하기";
+    document.getElementById('btn-submit-news').innerText = "기사 등록하기";
+    document.getElementById('btn-cancel-edit').style.display = "none";
+  };
+
+  document.getElementById('news-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('edit-id-input').value;
+    const data = {
+      tag: document.getElementById('news-tag-input').value,
+      title: document.getElementById('news-title-input').value,
+      content: document.getElementById('news-content-input').value,
+      date: `${new Date().getFullYear()}. ${new Date().getMonth()+1}. ${new Date().getDate()} · ${editId ? '수정됨' : '신규 제보'}`
+    };
+    try {
+      if (editId) { await updateDoc(doc(db, "walluNews", editId), data); alert("수정되었습니다."); }
+      else { data.createdAt = serverTimestamp(); await addDoc(collection(db, "walluNews"), data); alert("등록되었습니다."); }
+      window.cancelEdit(); 
+    } catch (error) { handleFirebaseError(error); }
+  });
+
+
+// ================= 2. 공식 일정(Schedule) 캘린더 & 리스트 렌더링 =================
+  
+  function renderCalendar() {
+    const year = currentCalDate.getFullYear();
+    const month = currentCalDate.getMonth();
+    
+    document.getElementById('cal-month-year').innerText = `${year}. ${(month + 1).toString().padStart(2, '0')}`;
+    
+    const grid = document.getElementById('calendar-grid');
+    grid.innerHTML = '';
+    
+    const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    dayNames.forEach(d => {
+      grid.innerHTML += `<div class="calendar-day-name">${d}</div>`;
+    });
+    
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    
+    for(let i=0; i<firstDay; i++) grid.innerHTML += `<div class="calendar-day empty"></div>`;
+    
+    for(let d=1; d<=daysInMonth; d++) {
+      const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isToday = (year === today.getFullYear() && month === today.getMonth() && d === today.getDate()) ? 'today' : '';
+      
+      // 시작일과 종료일 사이에 포함되는 일정 캘린더에 표시
+      const dayEvents = allSchedData.filter(ev => {
+        const start = ev.date;
+        const end = ev.endDate || ev.date;
+        return dateStr >= start && dateStr <= end;
+      });
+
+      let eventsHTML = '';
+      dayEvents.forEach(ev => {
+        let emoji = '';
+        if(ev.member === '배현지') emoji = '👑';
+        else if(ev.member === '이현경') emoji = '📋';
+        else if(ev.member === '유세희') emoji = '🕐';
+        else if(ev.member === '이현주') emoji = '🍱';
+        eventsHTML += `<div class="calendar-event"><span class="ev-member">${emoji} ${ev.member}</span> [${ev.category}] ${ev.content}</div>`;
+      });
+      
+      grid.innerHTML += `<div class="calendar-day ${isToday}"><span class="calendar-date-num">${d}</span>${eventsHTML}</div>`;
+    }
+  }
+
+  // 달력 버튼 클릭 시 캘린더와 '하단 리스트' 동시 업데이트 연동
+  document.getElementById('cal-prev').addEventListener('click', () => {
+    currentCalDate.setMonth(currentCalDate.getMonth() - 1);
+    renderCalendar();
+    renderScheduleList();
+  });
+  document.getElementById('cal-next').addEventListener('click', () => {
+    currentCalDate.setMonth(currentCalDate.getMonth() + 1);
+    renderCalendar();
+    renderScheduleList();
+  });
+
+  function renderScheduleList() {
+    const mainList = document.getElementById('main-schedule-list');
+    const detailList = document.getElementById('detail-schedule-list');
+    
+    const calYear = currentCalDate.getFullYear();
+    const calMonth = currentCalDate.getMonth() + 1;
+    const currentCalValue = calYear * 12 + calMonth;
+
+    // 현재 보고 있는 달력 화면의 월에 겹치는 일정만 필터링
+    const filteredData = allSchedData.filter(ev => {
+      const start = ev.date;
+      const end = ev.endDate || ev.date;
+      
+      const startYear = parseInt(start.split('-')[0]);
+      const startMonth = parseInt(start.split('-')[1]);
+      const endYear = parseInt(end.split('-')[0]);
+      const endMonth = parseInt(end.split('-')[1]);
+      
+      const startValue = startYear * 12 + startMonth;
+      const endValue = endYear * 12 + endMonth;
+      
+      return currentCalValue >= startValue && currentCalValue <= endValue;
+    });
+
+    if (filteredData.length === 0) {
+      const empty = `<p style="text-align:center; color:var(--text-xs); font-size:13px; margin:20px 0;">${calMonth}월 일정 내역이 없습니다.</p>`;
+      mainList.innerHTML = empty; detailList.innerHTML = empty;
+      return;
+    }
+
+    mainList.innerHTML = ''; detailList.innerHTML = '';
+    
+    filteredData.forEach(sched => {
+      const start = sched.date;
+      const end = sched.endDate || sched.date;
+      const dObjStart = formatShortDate(start);
+      const dObjEnd = formatShortDate(end);
+      
+      let dateHTML = '';
+      if(start === end) {
+        dateHTML = `<div class="schedule-date-box"><span class="month">${dObjStart.month}</span><span class="day">${dObjStart.day}</span></div>`;
+      } else {
+        // 일정이 며칠간 지속될 경우 범위로 표시
+        dateHTML = `<div class="schedule-date-box" style="min-width: 120px;"><span class="month">${dObjStart.month}~${dObjEnd.month}</span><span class="day" style="font-size:20px;">${dObjStart.day}~${dObjEnd.day}</span></div>`;
+      }
+
+      let emoji = '';
+      if(sched.member === '배현지') emoji = '👑';
+      else if(sched.member === '이현경') emoji = '📋';
+      else if(sched.member === '유세희') emoji = '🕐';
+      else if(sched.member === '이현주') emoji = '🍱';
+
+      const commonInfoHTML = `
+        ${dateHTML}
+        <div class="schedule-info">
+          <div class="schedule-tag-wrap">
+            <span class="schedule-tag">${sched.category}</span>
+            <span class="schedule-member">${emoji} ${sched.member}</span>
+          </div>
+          <h4>${sched.content}</h4>
+        </div>
+      `;
+
+      mainList.innerHTML += `<div class="schedule-item fade-up visible">${commonInfoHTML}</div>`;
+      detailList.innerHTML += `
+        <div class="schedule-item fade-up visible">
+          ${commonInfoHTML}
+          <div class="schedule-actions">
+            <button onclick="window.startEditSched('${sched.id}')">수정</button>
+            <button class="del" onclick="window.deleteSched('${sched.id}')">삭제</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  onSnapshot(query(collection(db, "walluSchedule"), orderBy("date", "asc")), (snapshot) => {
+    allSchedData = [];
+    snapshot.forEach((doc) => allSchedData.push({ id: doc.id, ...doc.data() }));
+    renderScheduleList();
+    renderCalendar(); 
+  }, handleFirebaseError);
+
+  window.deleteSched = async (id) => {
+    if(confirm("일정을 삭제하시겠습니까?")) {
+      try { await deleteDoc(doc(db, "walluSchedule", id)); }
+      catch(error) { handleFirebaseError(error); }
+    }
+  };
+
+  window.startEditSched = (id) => {
+    const s = allSchedData.find(x => x.id === id);
+    if(!s) return;
+    setTimeout(() => document.getElementById('schedule-form-section').scrollIntoView({ behavior: 'smooth' }), 100);
+    document.getElementById('edit-sched-id-input').value = s.id;
+    document.getElementById('sched-start-date').value = s.date;
+    document.getElementById('sched-end-date').value = s.endDate || s.date;
+    document.getElementById('sched-member-input').value = s.member;
+    document.getElementById('sched-cat-input').value = s.category;
+    document.getElementById('sched-content-input').value = s.content;
+    document.getElementById('sched-form-heading').innerText = "📝 일정 수정하기";
+    document.getElementById('btn-submit-sched').innerText = "일정 수정 완료";
+    document.getElementById('btn-cancel-sched').style.display = "inline-block";
+  };
+
+  window.cancelSchedEdit = () => {
+    document.getElementById('schedule-form').reset();
+    document.getElementById('edit-sched-id-input').value = '';
+    document.getElementById('sched-form-heading').innerText = "📅 새로운 일정 등록하기";
+    document.getElementById('btn-submit-sched').innerText = "일정 등록하기";
+    document.getElementById('btn-cancel-sched').style.display = "none";
+  };
+
+  document.getElementById('schedule-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('edit-sched-id-input').value;
+    
+    // 시작일이 종료일보다 늦은 경우 방어
+    const startDate = document.getElementById('sched-start-date').value;
+    const endDate = document.getElementById('sched-end-date').value;
+    if(startDate > endDate) {
+        alert("종료일이 시작일보다 빠를 수 없습니다!");
+        return;
+    }
+
+    const data = {
+      date: startDate,
+      endDate: endDate, 
+      member: document.getElementById('sched-member-input').value,
+      category: document.getElementById('sched-cat-input').value,
+      content: document.getElementById('sched-content-input').value
+    };
+    
+    try {
+      if (editId) { await updateDoc(doc(db, "walluSchedule", editId), data); alert("일정이 수정되었습니다."); }
+      else { data.createdAt = serverTimestamp(); await addDoc(collection(db, "walluSchedule"), data); alert("일정이 등록되었습니다."); }
+      window.cancelSchedEdit(); 
+    } catch (error) { handleFirebaseError(error); }
+  });
+
+  // ================= 3. 일반 UI 로직 (온보딩, 모바일 네비게이션, 탭) =================
+  
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pw = document.getElementById('login-pw').value;
+    if(pw === "0314") {
+      document.getElementById('login-overlay').style.opacity = "0";
+      setTimeout(() => document.getElementById('login-overlay').style.display = "none", 400);
+      // 달력 초기 렌더링
+      renderCalendar();
+    } else {
+      alert("비밀번호가 일치하지 않습니다. (힌트: Wallu 창립일)");
+    }
+  });
+
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const navMenuWrapper = document.getElementById('nav-menu-wrapper');
+  mobileMenuBtn.addEventListener('click', () => { navMenuWrapper.classList.toggle('active'); });
+
+  document.getElementById('logo-home').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('view-main').classList.add('active');
+    observeElements(document.getElementById('view-main'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navMenuWrapper.classList.remove('active');
+  });
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) { setTimeout(() => entry.target.classList.add('visible'), i * 80); obs.unobserve(entry.target); }
+    });
+  }, { threshold: 0.1 });
+  function observeElements(viewElement) {
+    viewElement.querySelectorAll('.fade-up').forEach(el => { el.classList.remove('visible'); obs.observe(el); });
+  }
+  observeElements(document.getElementById('view-main'));
+
+  const introTabs = document.querySelectorAll('.intro-tab');
+  const introPanels = document.querySelectorAll('.intro-tab-panel');
+  introTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      introTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const targetId = 'tab-' + tab.getAttribute('data-tab');
+      introPanels.forEach(panel => {
+        panel.classList.remove('active'); panel.classList.remove('visible'); 
+        if (panel.id === targetId) { panel.classList.add('active'); void panel.offsetWidth; panel.classList.add('visible'); }
+      });
+    });
+  });
+
+  document.querySelectorAll('.dropdown-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelector(`.nav-tab[data-target="${link.getAttribute('data-target')}"]`).click();
+      const subTab = link.getAttribute('data-sub-tab');
+      if(subTab) {
+        setTimeout(() => {
+          const tabEl = document.querySelector(`.intro-tab[data-tab="${subTab}"]`);
+          if(tabEl) { tabEl.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        }, 50);
+      }
+      navMenuWrapper.classList.remove('active');
+    });
+  });
+
+  const tabs = document.querySelectorAll('.nav-tab');
+  const views = document.querySelectorAll('.page-view');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      e.preventDefault();
+      if(tab.classList.contains('dropdown-link')) return;
+
+      const targetId = tab.getAttribute('data-target');
+      views.forEach(v => v.classList.remove('active'));
+      tabs.forEach(t => t.classList.remove('active'));
+      
+      tabs.forEach(t => { if(t.getAttribute('data-target') === targetId) t.classList.add('active'); });
+
+      const targetView = document.getElementById(targetId);
+      if(targetView) { 
+        targetView.classList.add('active'); 
+        observeElements(targetView); 
+        // 캘린더 탭 클릭시 캘린더가 찌그러지는 현상 방지를 위해 재렌더링
+        if(targetId === 'view-schedule') renderCalendar();
+      }
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      navMenuWrapper.classList.remove('active');
+    });
+  });
+</script>
+</body>
+</html>
